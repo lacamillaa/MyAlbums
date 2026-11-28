@@ -7,20 +7,25 @@
 </head>
 <body>
     <?php
-        ini_set('display_errors', '1');
-        error_reporting(E_ALL);
-        $host = getenv('DB_HOST');
-        $user = getenv('DB_USER');
-        $password = getenv('DB_PASSWORD');
-        $dbname = getenv('DB_NAME');
-
-        try {
-            $conn = new mysqli($host, $user, $password, $dbname);
-            $conn->set_charset('utf8mb4');
-            $_SERVER["connection"] = $conn;
-        } catch (mysqli_sql_exception $e) {
-            echo "Connection failed: " . $e->getMessage();
+        require __DIR__ . "/db.php";
+    ?>
+    <form method='post' action='<?php
+        echo htmlspecialchars($_SERVER["PHP_SELF"]);
+    ?>'>
+        <input type='email' name='email'>
+        <input type='password' name='password'>
+        <input type='submit' value='Entra'>
+    </form>
+    <?php
+        if (isset($_POST, $_POST["email"], $_POST["password"])) {
+            // verifica le credenziali
+            $statement = $pdo->prepare("SELECT * FROM utenti WHERE Email = ?");
+            $statement->execute([$_POST["email"]]);
+            $result = $statement->fetch();
+            if (password_verify($_POST["password"], $result["Password"])) {
+                echo "Password corretta";
+            }
         }
-    ?>    
+    ?>
 </body>
 </html>
