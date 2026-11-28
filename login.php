@@ -16,6 +16,10 @@
         <input type='password' name='password'>
         <input type='submit' value='Entra'>
     </form>
+    <form method='post' action='./register.php'>
+        <p>Non hai un account? </p>
+        <input type='submit' value='Registrati'>
+    </form>
     <?php
         if (isset($_POST, $_POST["email"], $_POST["password"])) {
             if (!filter_var(trim($_POST["email"] ?? ""), FILTER_VALIDATE_EMAIL)) {
