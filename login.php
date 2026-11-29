@@ -8,6 +8,7 @@
 <body>
     <?php
         require __DIR__ . "/db.php";
+        session_start();
     ?>
     <form method='post' action='<?php
         echo htmlspecialchars($_SERVER["PHP_SELF"]);
@@ -22,7 +23,8 @@
     </form>
     <?php
         if (isset($_POST, $_POST["email"], $_POST["password"])) {
-            if (!filter_var(trim($_POST["email"] ?? ""), FILTER_VALIDATE_EMAIL)) {
+            if (!filter_var(trim($_POST["email"] ?? ""), FILTER_VALIDATE_EMAIL)
+                || strlen($_POST["email"]) > 40) {
                 echo "<b>Errore: </b> email non valida";
             }
             else {
@@ -34,7 +36,15 @@
                     echo "<b>Errore: </b> questa email non è registrata";
                 }
                 else if (password_verify($_POST["password"], $results[0]["Password"])) {
-                    echo "Password corretta";
+                    $destinazione = $_SESSION["redirect"] ?? "";
+                    if (!preg_match('#^/(?!/)[^\r\n]*$#D', $destinazione)) {
+                        $destinazione = "index.php";
+                    }
+                    echo "<p>Destinazione: " . $destinazione . "</p>";
+                    session_regenerate_id(true);
+                    unset($_SESSION["redirect"]);
+                    $_SESSION["user_id"] = (int)$results[0]["ID"];
+                    header("Location: " . $destinazione);
                 }
                 else {
                     echo "<b>Errore: </b> password errata";
