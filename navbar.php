@@ -8,5 +8,4 @@
     echo "<a href='profile.php'>Il mio profilo</a>";
     echo "</div>";
     echo "</nav>";
-    exit;
 ?>

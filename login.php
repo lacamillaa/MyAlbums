@@ -44,6 +44,7 @@
                     session_regenerate_id(true);
                     unset($_SESSION["redirect"]);
                     $_SESSION["user_id"] = (int)$results[0]["ID"];
+                    $_SESSION["username"] = $results[0]["Username"];
                     header("Location: " . $destinazione);
                 }
                 else {
