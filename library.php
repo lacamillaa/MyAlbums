@@ -21,27 +21,52 @@
             $type = $_GET["type"] ?? "album";
         ?>
         <h2>La tua libreria</h2>
-        <div id="view_select">
-            <form method='get' action='<?php
-                echo htmlspecialchars($_SERVER["PHP_SELF"]);
-            ?>'>
+        <?php
+            // funzione helper: stampa le <option> segnando quella selezionata
+            function renderOptions(array $options, string $current): void {
+                foreach ($options as $value => $label) {
+                    $selected = ($value === $current) ? " selected" : "";
+                    echo "<option value='" . htmlspecialchars($value) . "'$selected>"
+                    . htmlspecialchars($label) . "</option>\n";
+                }
+            }
+            $viewOptions = ["grid" => "Griglia", "list" => "Elenco"];
+            $sortOptions = [
+                "added"        => "Aggiunti di recente",
+                "alphabetical" => "Ordine alfabetico",
+                "creator"      => "Creatore",
+            ];
+            $typeOptions = [
+                "all"    => "Tutti",
+                "album"  => "Album",
+                "artist" => "Artisti",
+                "song"   => "Canzoni",
+            ];
+
+            // valori letti dall'URL, con fallback ai default se non validi
+            $view = $_GET["view"] ?? "grid";
+            $sort = $_GET["sort"] ?? "alphabetical";
+            $type = $_GET["type"] ?? "album";
+
+            if (!isset($viewOptions[$view])) $view = "grid";
+            if (!isset($sortOptions[$sort])) $sort = "alphabetical";
+            if (!isset($typeOptions[$type])) $type = "album";
+        ?>
+        <div id="view-select">
+            <form method="get" action="<?= htmlspecialchars($_SERVER["PHP_SELF"]) ?>">
                 <label for="view">Visualizzazione: </label>
                 <select id="view" name="view">
-                    <option value="grid">Griglia</option>
-                    <option value="list">Elenco</option>
+                    <?php renderOptions($viewOptions, $view); ?>
                 </select>
+
                 <label for="sort">Ordina per: </label>
                 <select id="sort" name="sort">
-                    <option value="added">Aggiunti di recente</option>
-                    <option value="alphabetical">Ordine alfabetico</option>
-                    <option value="creator">Create da</option>
+                    <?php renderOptions($sortOptions, $sort); ?>
                 </select>
+
                 <label for="type">Tipo: </label>
                 <select id="type" name="type">
-                    <option value="all">Tutti</option>
-                    <option value="album">Album</option>
-                    <option value="artist">Artisti</option>
-                    <option value="song">Canzoni</option>
+                    <?php renderOptions($typeOptions, $type); ?>
                 </select>
                 <input type="submit" value="Ricarica">
             </form>
@@ -53,22 +78,33 @@
             ON libreria.ItemID = items.itemID 
             WHERE libreria.UserID = ? "
             . ($type == "all" ? ";" : "AND items.ItemType = ?;");
-            echo $query;
             $statement = $pdo->prepare($query);
             $params = [$user];
             if ($type != "all") $params[1] = $type;
             $statement->execute($params);
             $results = $statement->fetchAll();
-            if (count($results) == 0) {
-                echo "<p>Nessun elemento trovato</p>";
-            } else {
-                foreach ($results as $row) {
-                    echo "<p>";
-                    var_dump($row);
-                    echo "</p>";
-                }
-            }
         ?>
+        <div id="view" class=<?php
+            echo $view=="grid" ? "view-grid" : "view-list";
+        ?>>
+            <?php
+                if (count($results) == 0) {
+                    echo "<p>Nessun risultato trovato</p>";
+                }
+                else {
+                    foreach ($results as $result) {
+                        echo "<div id='" . $result["ItemID"] . "'>";
+                        if ($result["ItemType"] == "artist") {
+                            echo "<p>" . $result["ArtistName"] . "</p>";
+                        }
+                        else {
+                            echo "<p>" . $result["Title"] . "</p>";
+                        }
+                        echo "</div>";
+                    }
+                }
+            ?>
+        </div>
     </div>
     <?php
         require __DIR__ . '/footer.php';
