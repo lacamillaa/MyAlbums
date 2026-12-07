@@ -11,7 +11,9 @@
         require __DIR__ . '/auth.php';
         require __DIR__ . '/navbar.php';
     ?>
-    
+    <div>
+
+    </div>
     <?php
         require __DIR__ . '/footer.php';
     ?>
