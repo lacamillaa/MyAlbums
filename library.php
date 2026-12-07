@@ -9,6 +9,7 @@
 <body>
     <?php
         require __DIR__ . '/auth.php';
+        require __DIR__ . '/db.php';
         require __DIR__ . '/navbar.php';
     ?>
     <div>
@@ -40,13 +41,34 @@
                     <option value="all">Tutti</option>
                     <option value="album">Album</option>
                     <option value="artist">Artisti</option>
+                    <option value="song">Canzoni</option>
                 </select>
                 <input type="submit" value="Ricarica">
             </form>
-            <?php
-                echo $type . " " . $sort;
-            ?>
         </div>
+        <?php
+            // effettua la query
+            $user = $_SESSION["user_id"];
+            $query = "SELECT * FROM libreria INNER JOIN items 
+            ON libreria.ItemID = items.itemID 
+            WHERE libreria.UserID = ? "
+            . ($type == "all" ? ";" : "AND items.ItemType = ?;");
+            echo $query;
+            $statement = $pdo->prepare($query);
+            $params = [$user];
+            if ($type != "all") $params[1] = $type;
+            $statement->execute($params);
+            $results = $statement->fetchAll();
+            if (count($results) == 0) {
+                echo "<p>Nessun elemento trovato</p>";
+            } else {
+                foreach ($results as $row) {
+                    echo "<p>";
+                    var_dump($row);
+                    echo "</p>";
+                }
+            }
+        ?>
     </div>
     <?php
         require __DIR__ . '/footer.php';
