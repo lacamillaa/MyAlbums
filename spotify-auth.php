@@ -19,7 +19,7 @@
         curl_close($ch);
         if ($response === false || $code !== 200) {
             http_response_code(500);
-            exit("Errore nella connessione ai servizi esterni");
+            exit("Fallito tentativo di connessione ai servizi esterni");
         }
         $access_token = json_decode($response, true)["access_token"] ?? "";
         setcookie("access_token", $access_token, [
@@ -142,9 +142,10 @@
                 $page_idx++;
             }
             while ($caller->getOffset() <= $result["Total"]
-                && (!isset($params["max_pages"]) || $page_idx < $params["max_pages"]));
+                && (!isset($params["max_pages"]) || $page_idx <= $params["max_pages"]));
             return [
                 "TotalPages"    => $page_idx - 1,
+                "CallerType"    => $caller->getType(),
                 "Pages"         => $pages,
             ];
         }
@@ -280,7 +281,6 @@
 
         #[\Override]
         public function makeAPICall() {
-            echo $this->getEndpoint() . "<br>";
             $response = parent::makeAPICall();
             $result = [];
             $sum = 0;

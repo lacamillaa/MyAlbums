@@ -30,15 +30,28 @@
                 </button>
             </form>
         </div>
-        <?php
-            $pages = ListCaller::pageCalls(
-                "query_search", 20, 0, [
-                    "query"     => "enjoy the silence",
-                    "types"     => ["album", "track", "artist"],
-                    "max_pages" => 1
-                ]
-            );
-        ?>
+        <div class="display-main">
+            <?php
+                $q = trim($_GET["q"] ?? "");
+                $page = max(1, (int)($_GET["page"] ?? 1));
+                $data = null;
+                if ($q !== "") {
+                    $cache = $_SESSION["search_cache"] ?? null;
+                    if ($cache !== null && $cache["q"] === $q) {
+                        $data = $cache["data"];
+                    }
+                    else {
+                        $data = ListCaller::pageCalls("query_search", 5, 0, [
+                            "query"     => $q,
+                            "types"     => ["album", "track"],
+                            "max_pages" => 5
+                        ]);
+                        $_SESSION["search_cache"] = ["q" => $q, "data" => $data];
+                    }
+                    PageDisplayer::pageDisplay($data, $q, ["album", "track", "artist"], $page);
+                }
+            ?>
+        </div>
     </div>
     <?php
         require __DIR__ . '/footer.php';

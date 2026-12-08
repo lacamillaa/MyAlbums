@@ -12,8 +12,9 @@
                 "ExternalURL"   => $json_obj["external_urls"]["spotify"] ?? "",
                 "ItemID"        => $json_obj["id"],
                 "ReleaseDate"   => $json_obj["release_date"],
+                "ReleaseFormat" => $json_obj["release_date_precision"] ?? "year",
                 "Title"         => $json_obj["name"],
-                "Image"         => $json_obj["images"][0]["url"],
+                "Image"         => $json_obj["images"][0]["url"] ?? "",
                 "ItemType"      => "album"
             ];
         }
@@ -42,7 +43,7 @@
                 "ItemID"        => $json_obj["id"],
                 "Title"         => $json_obj["name"],
                 "ExternalURL"   => $json_obj["external_urls"]["spotify"] ?? "",
-                "ItemType"      => "track",
+                "ItemType"      => "song",
             ];
         }
     }

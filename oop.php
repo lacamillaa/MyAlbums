@@ -7,7 +7,7 @@
         protected function __construct($array) {
             $this->itemID = $array["ItemID"];
             $this->externalURL = $array["ExternalURL"];
-            $this->img = $array["Image"];
+            $this->img = $array["Image"] ?? "";
         }
 
         abstract public function HTML(): string;
@@ -50,12 +50,14 @@
     class Album extends Item {
         protected string $title;
         protected string $releaseDate;
+        protected string $releaseDatePrecision;
         protected string $albumType;
 
         public function __construct($array) {
             parent::__construct($array);
             $this->title = $array["Title"];
             $this->releaseDate = $array["ReleaseDate"];
+            $this->releaseDatePrecision = $array["ReleaseFormat"];
             $this->albumType = $array["AlbumType"];
         }
 
@@ -65,6 +67,10 @@
 
         public function getReleaseDate(): string {
             return $this->releaseDate;
+        }
+
+        public function getReleaseFormat(): string {
+            return $this->releaseDatePrecision;
         }
 
         public function getAlbumType(): string {
@@ -81,7 +87,21 @@
             $result .= "<img src='" . $this->getImage() . "'>";
             $result .= "<div><h4>" . $this->getTitle() . "</h4>";
             $result .= "<h5>" . $translate[$this->getAlbumType()];
-            $relDate = DateTime::createFromFormat("Y-m-d", $this->getReleaseDate());
+            $format = "";
+            switch($this->getReleaseFormat()) {
+                case "year":
+                    $format = "Y";
+                    break;
+                case "month":
+                    $format = "Y-m";
+                    break;
+                case "day":
+                    $format = "Y-m-d";
+                    break;
+                default:
+                    break;
+            }
+            $relDate = DateTime::createFromFormat($format, $this->getReleaseDate());
             $result .= " (" . $relDate->format("Y") . ")</h5></div>";
             $result .= "</div>";
             return $result;
@@ -97,16 +117,17 @@
         private static function renderDuration($seconds): string {
             $minutes = (int)($seconds / 60);
             $seconds %= 60;
-            $result .= str_repeat("0", 2 - strlen((string)$minutes));
+            $result = str_repeat("0", 2 - strlen((string)$minutes));
             $result .= $minutes . ":";
             $result .= str_repeat("0", 2 - strlen((string)$seconds));
             $result .= $seconds;
+            return $result;
         }
 
         public function __construct($array) {
             parent::__construct($array);
             $this->title = $array["Title"];
-            $this->durationMs = $array["SongDurationMS"];
+            $this->durationMs = $array["DurationMs"];
             $this->discNumber = $array["DiscNumber"];
             $this->trackNumber = $array["TrackNumber"];
         }
