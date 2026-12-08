@@ -10,7 +10,9 @@
             $this->img = $array["Image"] ?? "";
         }
 
-        abstract public function HTML(): string;
+        abstract public function HTML(array $params): string;
+
+        abstract public function expand(array $fields);
 
         public function getID(): string {
             return $this->itemID;
@@ -23,6 +25,7 @@
         public function getImage(): string {
             return $this->img;
         }
+
     }
 
     class Artist extends Item {
@@ -38,7 +41,10 @@
         }
 
         #[\Override]
-        public function HTML(): string {
+        public function expand(array $fields) {}
+
+        #[\Override]
+        public function HTML(array $params): string {
             $result = "<div id='" . $this->getID() . "' class='artist-view'>";
             $result .= "<img src='" . $this->getImage() . "'>";
             $result .= "<div><h4>" . $this->getName() . "</h4></div>";
@@ -78,7 +84,10 @@
         }
 
         #[\Override]
-        public function HTML(): string {
+        public function expand(array $fields) {}
+
+        #[\Override]
+        public function HTML(array $params): string {
             $translate = array("album" => "album",
                 "single" => "singolo",
                 "compilation" => "compilazione"
@@ -114,6 +123,9 @@
         protected int $discNumber;
         protected int $trackNumber;
 
+        protected string $albumID;
+        protected ?Album $album = null;
+
         private static function renderDuration($seconds): string {
             $minutes = (int)($seconds / 60);
             $seconds %= 60;
@@ -130,6 +142,7 @@
             $this->durationMs = $array["DurationMs"];
             $this->discNumber = $array["DiscNumber"];
             $this->trackNumber = $array["TrackNumber"];
+            $this->albumID = $array["AlbumID"];
         }
 
         public function getTitle(): string {
@@ -148,11 +161,42 @@
             return $this->trackNumber;
         }
 
+        public function getAlbumID(): string {
+            return $this->albumID;
+        }
+
+        private function getAlbum() {
+            return $this->album;
+        }
+
         #[\Override]
-        public function HTML(): string {
+        public function expand(array $fields) {
+            foreach ($fields as $field) {
+                if ($field == "album") {
+                    $caller = new AlbumCaller();
+                    $caller->setID($this->getAlbumID());
+                    $response = $caller->makeAPICall();
+                    $this->album = ItemConstructor::buildItem($response);
+                }
+            }
+        }
+
+        #[\Override]
+        public function HTML(array $params): string {
+            $view_type = "album";
+            if (isset($params["view"])) {
+                $view_type = $params["view"];
+            }
+            if ($view_type == "search") {
+                $this->expand(["album"]);
+            }
             $result = "<div id='" . $this->getID() . "' class='song-view'>";
-            $result .= "<div class='track-num'><p>" . $this->getDiscNumber();
-            $result .= "." . $this->getTrackNumber() . "</p></div>";
+            if ($view_type == "album") {
+                $result .= "<div class='track-num pre-info'><p>" . $this->getDiscNumber();
+                $result .= "." . $this->getTrackNumber() . "</p></div>";
+            } else if ($view_type == "search") {
+                $result .= "<img src='" . $this->getAlbum()->getImage() . "'>";
+            }    
             $result .= "<div class='track-info'><h4>" . $this->getTitle() . "</h4></div>";
             $result .= "<div class='track-duration'><p>";
             $seconds = (int)($this->getDurationMs() / 1000);

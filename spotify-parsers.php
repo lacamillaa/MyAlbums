@@ -37,6 +37,7 @@
         #[\Override]
         public function parseJSON($json_obj) {
             return [
+                "AlbumID"       => $json_obj["album"]["id"],
                 "DiscNumber"    => $json_obj["disc_number"],
                 "TrackNumber"   => $json_obj["track_number"],
                 "DurationMs"    => $json_obj["duration_ms"],

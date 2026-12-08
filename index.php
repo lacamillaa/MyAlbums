@@ -41,14 +41,16 @@
                         $data = $cache["data"];
                     }
                     else {
-                        $data = ListCaller::pageCalls("query_search", 5, 0, [
+                        $data = ListCaller::pageCalls("query_search", 10, 0, [
                             "query"     => $q,
-                            "types"     => ["album", "track"],
+                            "types"     => ["track"],
                             "max_pages" => 5
                         ]);
                         $_SESSION["search_cache"] = ["q" => $q, "data" => $data];
                     }
-                    PageDisplayer::pageDisplay($data, $q, ["album", "track", "artist"], $page);
+                    PageDisplayer::pageDisplay($data, $q, [
+                        "categories" => ["track"],
+                    ], $page);
                 }
             ?>
         </div>

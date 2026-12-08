@@ -9,15 +9,15 @@
             }
         }
 
-        public static function pageDisplay(array $pages, string $q, array $categories = [], int $current = 1) {
+        public static function pageDisplay(array $pages, string $q, array $params = [], int $current = 1) {
             $nPages = $pages["TotalPages"];
             $action = htmlspecialchars($_SERVER["PHP_SELF"]);
             $qEsc   = htmlspecialchars($q);
             $result = "<div class='view-list' id='view-items'>";
             $page = $pages["Pages"][$current - 1]["Page"]; 
-            $result .= PageDisplayer::getDisplayer($pages["CallerType"], [
-                "categories" => $categories
-            ])->pageDisplayInner($page);
+            $result .= PageDisplayer::getDisplayer(
+                $pages["CallerType"], $params
+            )->pageDisplayInner($page);
             $result .= "</div>";
             $result .= "<div class='page-selector'>";
             $result .= "<form method='get' action='$action'>";
@@ -55,7 +55,7 @@
                 $results = $list[$category]["Results"];
                 foreach ($results as $item) {
                     $i = ItemConstructor::buildItem($item);
-                    $result .= $i->HTML();
+                    $result .= $i->HTML(["view" => "search"]);
                 }
             }
             return $result;
