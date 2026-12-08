@@ -32,8 +32,11 @@
         </div>
         <?php
             $pages = ListCaller::pageCalls(
-                "artist_albums", 10, "4QM5QCHicznALtX885CnZC",
-                ["included" => ["album"]]
+                "query_search", 20, 0, [
+                    "query"     => "enjoy the silence",
+                    "types"     => ["album", "track", "artist"],
+                    "max_pages" => 1
+                ]
             );
         ?>
     </div>

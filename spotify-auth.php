@@ -114,55 +114,60 @@
     abstract class ListCaller extends APIBaseCaller {
         protected int $limit = 20;
         protected int $offset = 0;
+        protected array $params = [];
 
-        private static function buildCaller($type, $limit, $params): ListCaller {
+        private static function buildCaller($type, $limit, $offset, $params): ListCaller {
             switch($type) {
                 case "album_tracks":
-                    return new AlbumTracksCaller($limit, 0);
+                    return new AlbumTracksCaller($limit, $offset, $params);
                 case "artist_albums":
-                    $caller = new ArtistAlbumsCaller($limit, 0);
-                    $caller->setIncluded($params["included"] ?? ["album"]);
-                    return $caller;
+                    return new ArtistAlbumsCaller($limit, $offset, $params);
+                case "query_search":
+                    return new QuerySearchCaller($limit, $offset, $params);
             }
         }
 
-        public static function pageCalls($type, $limit, $id, $params) {
-            $caller = ListCaller::buildCaller($type, $limit, $params);
-            $caller->setId($id);
+        public static function pageCalls($type, $limit, $offset, $params) {
+            $caller = ListCaller::buildCaller($type, $limit, $offset, $params);
             $pages = [];
             $page_idx = 1;
             $result = [];
             do {
                 $result = $caller->makeAPICall();
                 $pages[] = [
-                    "page_idx"  => $page_idx,
-                    "result"    => $result
+                    "PageIdx"   => $page_idx,
+                    "Page"      => $result
                 ];
                 $caller = $caller->getNextCaller();
                 $page_idx++;
             }
-            while ($caller->getOffset() <= $result["Total"]);
-            return $pages;
+            while ($caller->getOffset() <= $result["Total"]
+                && (!isset($params["max_pages"]) || $page_idx < $params["max_pages"]));
+            return [
+                "TotalPages"    => $page_idx - 1,
+                "Pages"         => $pages,
+            ];
         }
 
-        protected function __construct($limit, $offset) {
+        protected function __construct($limit, $offset, $params) {
             $this->limit = $limit;
             $this->offset = $offset;
+            $this->params = $params;
         }
 
-        protected function getOffset() {
+        public function getLimit() {
+            return $this->limit;
+        }
+
+        public function getOffset() {
             return $this->offset;
         }
 
-        public function setLimit($limit) {
-            $this->limit = $limit;
+        public function getParams() {
+            return $this->params;
         }
 
-        public function setOffset($offset) {
-            $this->offset = $offset;
-        }
-
-        public function getQString() {
+        protected function getQString() {
             return "?limit=$this->limit&offset=$this->offset";
         }
 
@@ -171,25 +176,21 @@
             return parent::makeAPICall();
         }
 
-        public function getPreviousCaller() {
-            $this->offset = $this->offset - $this->limit;
-            if ($this->offset < 0) {
-                return null;
-            }
-            return $this;
+        public function getNextCaller() {
+            return ListCaller::buildCaller($this->getType(), 
+            $this->limit, $this->offset + $this->limit, $this->params);
         }
 
-        public function getNextCaller() {
-            $this->offset = $this->offset + $this->limit;
-            return $this;
-        }
+        protected abstract function getType(): string;
     }
 
     class AlbumTracksCaller extends ListCaller {
         protected string $id;
 
-        public function setId($id) {
-            $this->id = $id;
+        #[\Override]
+        protected function __construct($limit, $offset, $params) {
+            parent::__construct($limit, $offset, $params);
+            $this->id = $params["id"] ?? "";
         }
 
         #[\Override]
@@ -210,14 +211,22 @@
                 "Tracks"    => $tracks
             ];
         }
+
+        #[\Override]
+        protected function getType(): string {
+            return "album_tracks";
+        }
     }
 
     class ArtistAlbumsCaller extends ListCaller {
         protected string $id;
         protected array $included = [];
 
-        public function setId($id) {
-            $this->id = $id;
+        #[\Override]
+        protected function __construct($limit, $offset, $params) {
+            parent::__construct($limit, $offset, $params);
+            $this->id = $params["id"] ?? "";
+            $this->included = $params["included"] ?? ["album"];
         }
 
         public function setIncluded($included_arr) {
@@ -226,8 +235,8 @@
 
         #[\Override]
         protected function getEndpoint(): string {
-            $result = "/artists/$this->id/albums?include_groups=";
-            $result .= implode(",", $this->included);
+            $result = "/artists/$this->id/albums" . parent::getQString();
+            $result = "&include_groups=" . implode(",", $this->included);
             return $result;
         }
 
@@ -243,6 +252,59 @@
                 "Total"     => $response["total"],
                 "Albums"    => $albums
             ];
+        }
+
+        #[\Override]
+        protected function getType(): string {
+            return "artist_albums";
+        }
+    }
+
+    class QuerySearchCaller extends ListCaller {
+        protected string $query;
+        protected array $types;
+        
+        #[\Override]
+        protected function __construct($limit, $offset, $params) {
+            parent::__construct($limit, $offset, $params);
+            $this->query = $params["query"] ?? "";
+            $this->types = $params["types"] ?? ["albums"];
+        }
+
+        #[\Override]
+        protected function getEndpoint(): string {
+            return "/search" . parent::getQString()
+                . "&query=" . urlencode($this->query)
+                . "&type=" . implode(",", $this->types);
+        }
+
+        #[\Override]
+        public function makeAPICall() {
+            echo $this->getEndpoint() . "<br>";
+            $response = parent::makeAPICall();
+            $result = [];
+            $sum = 0;
+            foreach ($this->types as $type_req) {
+                $ptr = $response[$type_req . "s"]["items"];
+                $results = [];
+                foreach($ptr as $item) {
+                    $results[] = StaticParser::parse($item);
+                }
+                $sum += $response[$type_req . "s"]["total"];
+                $result[$type_req] = [
+                    "Total"         => $response[$type_req . "s"]["total"],
+                    "Results"       => $results
+                ];
+            }
+            return [
+                "Total"     => $sum,
+                "Result"    => $result
+            ];
+        }
+
+        #[\Override]
+        protected function getType(): string {
+            return "query_search";
         }
     }
 ?>
