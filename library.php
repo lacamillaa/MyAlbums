@@ -8,10 +8,7 @@
 </head>
 <body>
     <?php
-        require __DIR__ . '/auth.php';
-        require __DIR__ . '/db.php';
-        require __DIR__ . '/oop.php';
-        require __DIR__ . '/navbar.php';
+        require __DIR__ . '/imports.php';
     ?>
     <div>
         <?php
