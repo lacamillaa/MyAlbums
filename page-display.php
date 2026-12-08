@@ -2,6 +2,8 @@
     abstract class PageDisplayer {
         private static function getDisplayer($type, $params) {
             switch($type) {
+                case "album_tracks":
+                    return new AlbumTracksDisplayer($params);
                 case "query_search":
                     return new QueryResultListDisplayer($params);
                 default:
@@ -9,10 +11,9 @@
             }
         }
 
-        public static function pageDisplay(array $pages, string $q, array $params = [], int $current = 1) {
+        public static function pageDisplay(array $pages, array $params = [], int $current = 1) {
             $nPages = $pages["TotalPages"];
             $action = htmlspecialchars($_SERVER["PHP_SELF"]);
-            $qEsc   = htmlspecialchars($q);
             $result = "<div class='view-list' id='view-items'>";
             $page = $pages["Pages"][$current - 1]["Page"]; 
             $result .= PageDisplayer::getDisplayer(
@@ -21,17 +22,39 @@
             $result .= "</div>";
             $result .= "<div class='page-selector'>";
             $result .= "<form method='get' action='$action'>";
-            $result .= "<input type='hidden' name='q' value='$qEsc'>";
-            for ($page = 1; $page <= $nPages; $page++) {
+            foreach ($params as $key => $value) {
+                $result .= "<input type='hidden' name='$key' value='";
+                $result .= (is_array($value) ? implode(",",$value) : $value) . "'>";
+            }
+            for ($pg = 1; $pg <= $nPages; $pg++) {
                 $result .= "<button type='submit' class='page-button" 
-                . ($page == $current ? " selected'" : "'")
-                . "name='page' value='$page'><p>$page</p></button>";
+                . ($pg == $current ? " selected'" : "'")
+                . "name='page' value='$pg'><p>$pg</p></button>";
             }
             $result .= "</form></div>";
-            echo $result;
+            return $result;
         }
 
         public abstract function pageDisplayInner($page) : string;
+    }
+
+    class AlbumTracksDisplayer {
+        protected string $albumId;
+
+        public function __construct($params) {
+            $this->albumId = $params["id"] ?? "";
+        }
+
+        #[\Override]
+        public function pageDisplayInner($page): string {
+            $tracks = $page["Tracks"];
+            $result = "";
+            foreach ($tracks as $track) {
+                $song = ItemConstructor::buildItem($track);
+                $result .= $song->HTML(["view" => "album"]);
+            }
+            return $result;
+        }
     }
 
     class QueryResultListDisplayer {

@@ -4,6 +4,7 @@
         "/db.php",
         "/oop.php",
         "/navbar.php",
+        "/error-div.php",
         "/spotify-auth.php",
         "/page-display.php"
     ];

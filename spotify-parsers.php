@@ -6,6 +6,10 @@
     class AlbumParser extends ItemParser {
         #[\Override]
         public function parseJSON($json_obj) {
+            $artistArray = [];
+            foreach ($json_obj["artists"] as $artist) {
+                $artistArray[] = $artist["id"];
+            }
             return [
                 "AlbumType"     => $json_obj["album_type"],
                 "TotalTracks"   => $json_obj["total_tracks"],
@@ -15,6 +19,7 @@
                 "ReleaseFormat" => $json_obj["release_date_precision"] ?? "year",
                 "Title"         => $json_obj["name"],
                 "Image"         => $json_obj["images"][0]["url"] ?? "",
+                "Artists"       => $artistArray,
                 "ItemType"      => "album"
             ];
         }
@@ -37,7 +42,6 @@
         #[\Override]
         public function parseJSON($json_obj) {
             return [
-                "AlbumID"       => $json_obj["album"]["id"],
                 "DiscNumber"    => $json_obj["disc_number"],
                 "TrackNumber"   => $json_obj["track_number"],
                 "DurationMs"    => $json_obj["duration_ms"],

@@ -16,20 +16,22 @@ html, body {
     user-select: none;
 }
 
-body > div {
+body > div, .display-main {
     background-color: hotpink;
     height: 100%;
     width: 100%;
     color: black;
     box-sizing: border-box;
     padding: 3px;
-    flex: 1;
     display: flex;
     flex-direction: column;
     min-height: 0;
+    justify-content: center;
+    align-items: center;
+    flex: 1;
 }
 
-h1, h2, h3, h4, h5, h6 {
+h1, h2, h3, h4, h5, h6, p {
     margin: 3px;
     text-align: center;
 }
@@ -71,11 +73,21 @@ nav a {
 }
 
 #view-items {
-    max-height: 100%;
+    min-height: 60;
+    max-height: 80%;
+    flex: 1;
     width: 100%;
-    min-height: 0;
     overflow: auto;
     margin: 3px;
+}
+
+#view-items a {
+    color: black;
+    text-decoration: none;
+}
+
+#view-items a:hover {
+    text-decoration: underline;
 }
 
 #view-items > div {
@@ -83,7 +95,7 @@ nav a {
     border-radius: 3vh 3vw;
     aspect-ratio: 1;
     background-color: rgba(250, 235, 215, 0.7);
-    padding: 2%;
+    padding: min(2%, 10px);
 }
 
 #view-items > div > img {
@@ -91,7 +103,6 @@ nav a {
 }
 
 .view-list {
-    padding: 3vh 0;
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
@@ -107,7 +118,7 @@ nav a {
     justify-content: flex-start;
     gap: 1.5vw;
     align-items: center;
-    height: 15vh;
+    height: 7vh;
     border-radius: 0;
 }
 
@@ -166,7 +177,6 @@ nav a {
 
 .search-bar {
     width: 100%;
-    height: 10vh;
     margin: 4px 0;
     display: flex;
     flex-direction: row;
@@ -176,7 +186,7 @@ nav a {
 }
 
 .search-bar form {
-    height: 100%;
+    height: auto;
 }
 
 .search-bar #query,input,button {
@@ -191,14 +201,6 @@ nav a {
 .search-bar a {
     color: black;
     text-decoration: none;
-}
-
-.display-main {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    height: 80%;
 }
 
 .page-selector {
@@ -225,10 +227,37 @@ nav a {
     --color: white;
     background-color: rgb(255, 0, 136);
     height: 90%;
+    max-height: 50px;
     aspect-ratio: 1;
     border-radius: 30%;
     border: var(--color) solid 2px;
     color: var(--color);
     font-weight: bolder;
     padding: 0;
+}
+
+.header {
+    height: 30%;
+    width: 96vw;
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 4px;
+    align-items: center;
+    padding: 4px;
+}
+
+.header img {
+    height: 90%;
+    aspect-ratio: 1;
+}
+
+.header-info {
+    flex-grow: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 3px;
 }

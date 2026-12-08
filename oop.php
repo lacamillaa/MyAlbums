@@ -59,12 +59,18 @@
         protected string $releaseDatePrecision;
         protected string $albumType;
 
+        protected array $artistIDs;
+        protected array $artists;
+
+        protected array $tracks;
+
         public function __construct($array) {
             parent::__construct($array);
             $this->title = $array["Title"];
             $this->releaseDate = $array["ReleaseDate"];
             $this->releaseDatePrecision = $array["ReleaseFormat"];
             $this->albumType = $array["AlbumType"];
+            $this->artistIDs = $array["Artists"];
         }
 
         public function getTitle(): string {
@@ -84,7 +90,24 @@
         }
 
         #[\Override]
-        public function expand(array $fields) {}
+        public function expand(array $fields) {
+            foreach ($fields as $field) {
+                if ($field == "artists") {
+                    foreach ($this->artistIDs as $id) {
+                        $caller = new ArtistCaller();
+                        $caller->setID($id);
+                        $response = $caller->makeAPICall();
+                        $this->artists[] = ItemConstructor::buildItem($response);
+                    }
+                }
+                else if ($field == "tracks") {
+                    $response = ListCaller::pageCalls("album_tracks", 10, 0, [
+                        "id"    => $this->getID()
+                    ]);
+                    $this->tracks = $response;
+                }
+            }
+        }
 
         #[\Override]
         public function HTML(array $params): string {
@@ -92,27 +115,61 @@
                 "single" => "singolo",
                 "compilation" => "compilazione"
             );
-            $result = "<div id='" . $this->getID() . "' class='album-view'>";
-            $result .= "<img src='" . $this->getImage() . "'>";
-            $result .= "<div><h4>" . $this->getTitle() . "</h4>";
-            $result .= "<h5>" . $translate[$this->getAlbumType()];
-            $format = "";
-            switch($this->getReleaseFormat()) {
-                case "year":
-                    $format = "Y";
-                    break;
-                case "month":
-                    $format = "Y-m";
-                    break;
-                case "day":
-                    $format = "Y-m-d";
-                    break;
-                default:
-                    break;
+            $view_type = "album";
+            if (isset($params["view"])) {
+                $view_type = $params["view"];
             }
-            $relDate = DateTime::createFromFormat($format, $this->getReleaseDate());
-            $result .= " (" . $relDate->format("Y") . ")</h5></div>";
-            $result .= "</div>";
+            $result = "";
+            if ($view_type == "album") {
+                $this->expand(["artists", "tracks"]);
+                $result = "<div class='header'>";
+                $result .= "<img src='" . $this->getImage() . "'>";
+                $result .= "<div class='header-info'>";
+                $result .= "<h3>" . $this->getTitle() . "</h3>";
+                $result .= "<p>" . $translate[$this->getAlbumType()];
+                $format = "Y";
+                switch($this->getReleaseFormat()) {
+                    case "year":
+                        $format = "Y";
+                        break;
+                    case "month":
+                        $format = "Y-m";
+                        break;
+                    case "day":
+                        $format = "Y-m-d";
+                        break;
+                    default:
+                        break;
+                }
+                $relDate = DateTime::createFromFormat($format, $this->getReleaseDate());
+                $result .= " (" . $relDate->format("Y") . ")</p></div></div>";
+                $result .= PageDisplayer::pageDisplay($this->tracks, [
+                    "id" => $this->getID()
+                ], max(1, (int)($_GET["page"] ?? 1)));
+            } else {
+                $result = "<div id='" . $this->getID() . "' class='album-view'>";
+                $result .= "<img src='" . $this->getImage() . "'>";
+                $result .= "<div><a href='/album.php?id=" . $this->getID() . "'>";
+                $result .= "<h4>" . $this->getTitle() . "</h4></a>";
+                $result .= "<h5>" . $translate[$this->getAlbumType()];
+                $format = "Y";
+                switch($this->getReleaseFormat()) {
+                    case "year":
+                        $format = "Y";
+                        break;
+                    case "month":
+                        $format = "Y-m";
+                        break;
+                    case "day":
+                        $format = "Y-m-d";
+                        break;
+                    default:
+                        break;
+                }
+                $relDate = DateTime::createFromFormat($format, $this->getReleaseDate());
+                $result .= " (" . $relDate->format("Y") . ")</h5></div>";
+                $result .= "</div>";
+            }
             return $result;
         }
     }
@@ -142,7 +199,6 @@
             $this->durationMs = $array["DurationMs"];
             $this->discNumber = $array["DiscNumber"];
             $this->trackNumber = $array["TrackNumber"];
-            $this->albumID = $array["AlbumID"];
         }
 
         public function getTitle(): string {
