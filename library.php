@@ -30,9 +30,9 @@
             }
             $viewOptions = ["grid" => "Griglia", "list" => "Elenco"];
             $sortOptions = [
+                "none"        => "-- nessuno --",
                 "added"        => "Aggiunti di recente",
-                "alphabetical" => "Ordine alfabetico",
-                "creator"      => "Creatore",
+                "alphabetical" => "Ordine alfabetico"
             ];
             $typeOptions = [
                 "all"    => "Tutti",
@@ -40,7 +40,6 @@
                 "artist" => "Artisti",
             ];
 
-            // valori letti dall'URL, con fallback ai default se non validi
             $view = $_GET["view"] ?? "grid";
             $sort = $_GET["sort"] ?? "alphabetical";
             $type = $_GET["type"] ?? "album";
@@ -70,11 +69,17 @@
         </div>
         <?php
             // effettua la query
+            $sortOptions = [
+                "none" => "items.ItemID ASC",
+                "added" => "libreria.AddedAt DESC",
+                "alphabetical" => "COALESCE(items.Title, items.ArtistName) ASC"
+            ];
             $user = $_SESSION["user_id"];
             $query = "SELECT * FROM libreria INNER JOIN items 
             ON libreria.ItemID = items.itemID 
             WHERE libreria.UserID = ? AND items.ItemType "
-            . ($type == "all" ? "IN ('artist', 'album');" : "= ?;");
+            . ($type == "all" ? "IN ('artist', 'album')" : "= ?")
+            . "ORDER BY " . $sortOptions[$sort] . ";";
             $statement = $pdo->prepare($query);
             $params = [$user];
             if ($type != "all") $params[1] = $type;
@@ -84,7 +89,8 @@
             $cols = max(1, min($n, 5));
             $rows = max(1, (int)ceil($n / $cols));
             $viewClass = $view === "grid" ? "view-grid" : "view-list";
-            $viewStyle = $view === "grid" ? "--colonne: $cols; --righe: $rows;" : "";
+            $viewStyle = $view === "grid" ? "--colonne: $cols; --righe: $rows;" 
+            : "--colonne: 1; --righe: $n";
         ?>
         <div id="view-items" class="<?=$viewClass ?>" style="<?= $viewStyle ?>">
             <?php

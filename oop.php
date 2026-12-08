@@ -41,7 +41,7 @@
         public function HTML(): string {
             $result = "<div id='" . $this->getID() . "' class='artist-view'>";
             $result .= "<img src='" . $this->getImage() . "'>";
-            $result .= "<div><h5>" . $this->getName() . "</h5></div>";
+            $result .= "<div><h4>" . $this->getName() . "</h4></div>";
             $result .= "</div>";
             return $result;
         }
@@ -79,8 +79,8 @@
             );
             $result = "<div id='" . $this->getID() . "' class='album-view'>";
             $result .= "<img src='" . $this->getImage() . "'>";
-            $result .= "<div><h5>" . $this->getTitle() . "<br>";
-            $result .= $translate[$this->getAlbumType()];
+            $result .= "<div><h4>" . $this->getTitle() . "</h4>";
+            $result .= "<h5>" . $translate[$this->getAlbumType()];
             $relDate = DateTime::createFromFormat("Y-m-d", $this->getReleaseDate());
             $result .= " (" . $relDate->format("Y") . ")</h5></div>";
             $result .= "</div>";

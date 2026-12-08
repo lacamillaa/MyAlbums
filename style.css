@@ -79,26 +79,55 @@ nav a {
 
 #view-items > div {
     max-height: max-content;
-    max-width: calc(min(1 / var(--colonne) - 3 * var(--colonne) / 100, 0.44) * 80vw);
+    border-radius: 3vh 3vw;
     aspect-ratio: 1;
     background-color: rgba(250, 235, 215, 0.7);
+    padding: 2%;
+}
+
+#view-items > div > img {
+    border-radius: 1.5vh 1.5vw;
+}
+
+.view-list {
+    padding: 3vh 0;
     display: flex;
     flex-direction: column;
-    justify-content: center;  /* orizzontale */
+    justify-content: flex-start;
     align-items: center;
-    padding: 2%;
-    border-radius: 3%;
+    gap: 3%;
 }
 
-.view-grid > div > div {
-    min-height: 40px;
+.view-list > div {
+    width: 95%;
+    background-color: aliceblue;
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 1.5vw;
+    align-items: center;
+    height: 15vh;
+    border-radius: 0;
 }
 
-.view-grid > div > img {
-    max-height: 65%;
-    margin: 7% 0;
+.view-list > div > div {
+    min-height: 90%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.view-list > div h4, h5 {
+    text-align: left;
+}
+
+.view-list > div h4 {
+    font-size: 100%;
+}
+
+.view-list > div > img {
+    height: 100%;
     aspect-ratio: 1;
-    border-radius: 1.5%;
 }
 
 .view-grid {
@@ -109,4 +138,27 @@ nav a {
     grid-template-rows: repeat(var(--righe), 1fr);
     grid-column-gap: var(--gap);
     grid-row-gap: var(--gap);
+}
+
+.view-grid > div {
+    border-radius: 3%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    max-width: calc(min(1 / var(--colonne) - 3 * var(--colonne) / 100, 0.44) * 82vw);
+}
+
+.view-grid > div > div {
+    min-height: 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.view-grid > div > img {
+    max-height: 65%;
+    margin: 7% 0;
+    aspect-ratio: 1;
+    border-radius: 1.5%;
 }
