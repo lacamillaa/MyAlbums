@@ -13,6 +13,7 @@ html, body {
     justify-content: space-between;
     font-family: 'Lucida Sans', 'Lucida Sans Regular', 
     'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
+    user-select: none;
 }
 
 body > div {
@@ -30,6 +31,7 @@ body > div {
 
 h1, h2, h3, h4, h5, h6 {
     margin: 3px;
+    text-align: center;
 }
 
 nav, footer {
@@ -42,7 +44,6 @@ nav, footer {
     justify-content: space-between;
     align-items: center;
     font-weight: bolder;
-    user-select: none;
 }
 
 nav {
@@ -77,13 +78,27 @@ nav a {
 }
 
 #view-items > div {
-    height: 90%;
-    background-color: rgba(250, 235, 215, 0.7);
+    max-height: max-content;
+    max-width: calc(min(1 / var(--colonne) - 3 * var(--colonne) / 100, 0.44) * 80vw);
     aspect-ratio: 1;
+    background-color: rgba(250, 235, 215, 0.7);
     display: flex;
+    flex-direction: column;
     justify-content: center;  /* orizzontale */
     align-items: center;
     padding: 2%;
+    border-radius: 3%;
+}
+
+.view-grid > div > div {
+    min-height: 40px;
+}
+
+.view-grid > div > img {
+    max-height: 65%;
+    margin: 7% 0;
+    aspect-ratio: 1;
+    border-radius: 1.5%;
 }
 
 .view-grid {

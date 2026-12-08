@@ -10,6 +10,7 @@
     <?php
         require __DIR__ . '/auth.php';
         require __DIR__ . '/db.php';
+        require __DIR__ . '/oop.php';
         require __DIR__ . '/navbar.php';
     ?>
     <div>
@@ -40,7 +41,6 @@
                 "all"    => "Tutti",
                 "album"  => "Album",
                 "artist" => "Artisti",
-                "song"   => "Canzoni",
             ];
 
             // valori letti dall'URL, con fallback ai default se non validi
@@ -76,8 +76,8 @@
             $user = $_SESSION["user_id"];
             $query = "SELECT * FROM libreria INNER JOIN items 
             ON libreria.ItemID = items.itemID 
-            WHERE libreria.UserID = ? "
-            . ($type == "all" ? ";" : "AND items.ItemType = ?;");
+            WHERE libreria.UserID = ? AND items.ItemType "
+            . ($type == "all" ? "IN ('artist', 'album');" : "= ?;");
             $statement = $pdo->prepare($query);
             $params = [$user];
             if ($type != "all") $params[1] = $type;
@@ -96,14 +96,8 @@
                 }
                 else {
                     foreach ($results as $result) {
-                        echo "<div id='" . $result["ItemID"] . "'>";
-                        if ($result["ItemType"] == "artist") {
-                            echo "<p>" . $result["ArtistName"] . "</p>";
-                        }
-                        else {
-                            echo "<p>" . $result["Title"] . "</p>";
-                        }
-                        echo "</div>";
+                        $item = ItemConstructor::buildItem($result);
+                        echo $item->HTML();
                     }
                 }
             ?>
