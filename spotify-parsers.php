@@ -25,7 +25,7 @@
             return [
                 "ItemID"        => $json_obj["id"],
                 "ArtistName"    => $json_obj["name"],
-                "Image"         => $json_obj["images"][0]["url"],
+                "Image"         => $json_obj["images"][0]["url"] ?? "",
                 "ExternalURL"   => $json_obj["external_urls"]["spotify"] ?? "",
                 "ItemType"      => "artist"
             ];
@@ -43,7 +43,7 @@
                 "Title"         => $json_obj["name"],
                 "ExternalURL"   => $json_obj["external_urls"]["spotify"] ?? "",
                 "ItemType"      => "track",
-            ]
+            ];
         }
     }
 

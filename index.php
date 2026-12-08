@@ -31,10 +31,10 @@
             </form>
         </div>
         <?php
-            $caller = new AlbumCaller();
-            $caller->setId("7u2puM5UcBisapXsAMG5jA");
-            $response = $caller->makeAPICall();
-            var_dump($response);
+            $pages = ListCaller::pageCalls(
+                "artist_albums", 10, "4QM5QCHicznALtX885CnZC",
+                ["included" => ["album"]]
+            );
         ?>
     </div>
     <?php
