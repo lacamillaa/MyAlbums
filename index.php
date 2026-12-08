@@ -30,6 +30,12 @@
                 </button>
             </form>
         </div>
+        <?php
+            $caller = new AlbumCaller();
+            $caller->setId("7u2puM5UcBisapXsAMG5jA");
+            $response = $caller->makeAPICall();
+            var_dump($response);
+        ?>
     </div>
     <?php
         require __DIR__ . '/footer.php';
