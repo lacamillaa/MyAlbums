@@ -162,3 +162,32 @@ nav a {
     aspect-ratio: 1;
     border-radius: 1.5%;
 }
+
+.search-bar {
+    width: 100%;
+    height: 10vh;
+    margin: 4px 0;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    gap: 3px;
+    align-items: center;
+}
+
+.search-bar form {
+    height: 100%;
+}
+
+.search-bar #query,input,button {
+    font-size: 90%;
+    height: 60%;
+}
+
+.search-bar input,button {
+    cursor: pointer;
+}
+
+.search-bar a {
+    color: black;
+    text-decoration: none;
+}

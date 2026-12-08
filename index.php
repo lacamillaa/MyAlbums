@@ -8,11 +8,28 @@
 </head>
 <body>
     <?php
-        require __DIR__ . '/auth.php';
-        require __DIR__ . '/navbar.php';
+        require __DIR__ . '/imports.php';
     ?>
     <div>
-
+        <div class="search-bar">
+            <form method="get" action="<?php
+                echo htmlspecialchars($_SERVER["PHP_SELF"]);
+            ?>">
+                <label for="query">Cerca: </label>
+                <?php
+                    echo "<input id='query' name='q' type='search'";
+                    if (isset($_GET["q"]) && !empty($_GET["q"])) {
+                        echo " disabled value='";
+                        echo htmlspecialchars($_GET["q"]) . "'";
+                    }
+                    echo ">";
+                ?>
+                <input type="submit" value="Cerca">
+                <button>
+                    <a id="clear" href="<?= htmlspecialchars(strtok($_SERVER["REQUEST_URI"], "?")) ?>">Pulisci</a>
+                </button>
+            </form>
+        </div>
     </div>
     <?php
         require __DIR__ . '/footer.php';
