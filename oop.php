@@ -88,6 +88,58 @@
         }
     }
 
+    class Song extends Item {
+        protected string $title;
+        protected int $durationMs;
+        protected int $discNumber;
+        protected int $trackNumber;
+
+        private static function renderDuration($seconds): string {
+            $minutes = (int)($seconds / 60);
+            $seconds %= 60;
+            $result .= str_repeat("0", 2 - strlen((string)$minutes));
+            $result .= $minutes . ":";
+            $result .= str_repeat("0", 2 - strlen((string)$seconds));
+            $result .= $seconds;
+        }
+
+        public function __construct($array) {
+            parent::__construct($array);
+            $this->title = $array["Title"];
+            $this->durationMs = $array["SongDurationMS"];
+            $this->discNumber = $array["DiscNumber"];
+            $this->trackNumber = $array["TrackNumber"];
+        }
+
+        public function getTitle(): string {
+            return $this->title;
+        }
+
+        public function getDurationMs(): int {
+            return $this->durationMs;
+        }
+
+        public function getDiscNumber(): int {
+            return $this->discNumber;
+        }
+
+        public function getTrackNumber(): int {
+            return $this->trackNumber;
+        }
+
+        #[\Override]
+        public function HTML(): string {
+            $result = "<div id='" . $this->getID() . "' class='song-view'>";
+            $result .= "<div class='track-num'><p>" . $this->getDiscNumber();
+            $result .= "." . $this->getTrackNumber() . "</p></div>";
+            $result .= "<div class='track-info'><h4>" . $this->getTitle() . "</h4></div>";
+            $result .= "<div class='track-duration'><p>";
+            $seconds = (int)($this->getDurationMs() / 1000);
+            $result .= Song::renderDuration($seconds) . "</p></div></div>";
+            return $result;
+        }
+    }
+
     class ItemConstructor {
         public static function buildItem($array): Item {
             switch($array["ItemType"]) {
@@ -95,8 +147,10 @@
                     return new Artist($array);
                 case "album":
                     return new Album($array);
+                case "song":
+                    return new Song($array);
                 default:
-                    return false;
+                    return null;
             }
         }
     }

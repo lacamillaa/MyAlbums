@@ -1,4 +1,6 @@
 <?php
+    require __DIR__ . '/spotify-parsers.php';
+
     if (!isset($_COOKIE["access_token"])) {
         $ch = curl_init("https://accounts.spotify.com/api/token");
         curl_setopt_array($ch, [
@@ -68,11 +70,11 @@
         public function makeAPICall() {
             $response = parent::makeAPICall();
             $result = [
-                "disc_number"   => $response["disc_number"],
-                "duration_ms"   => $response["duration_ms"],
-                "id"            => $response["id"],
-                "title"         => $response["name"],
-                "external_url"  => $response["external_urls"]["spotify"] ?? ""
+                "DiscNumber"    => $response["disc_number"],
+                "DurationMs"    => $response["duration_ms"],
+                "ItemID"        => $response["id"],
+                "Title"         => $response["name"],
+                "ExternalURL"   => $response["external_urls"]["spotify"] ?? ""
             ];
             return $result;
         }
@@ -93,12 +95,7 @@
         #[\Override]
         public function makeAPICall() {
             $response = parent::makeAPICall();
-            $result = [
-                "id"            => $response["id"],
-                "name"          => $response["name"],
-                "image"         => $response["images"][0]["url"],
-                "external_url"  => $response["external_urls"]["spotify"] ?? ""
-            ];
+            return StaticParser::parse($response);
         }
     }
 
@@ -117,16 +114,12 @@
         #[\Override]
         public function makeAPICall() {
             $response = parent::makeAPICall();
-            $result = [
-                "album_type"    => $response["album_type"],
-                "total_tracks"  => $response["total_tracks"],
-                "external_url"  => $response["external_urls"]["spotify"] ?? "",
-                "id"            => $response["id"],
-                "release_date"  => $response["release_date"],
-                "title"         => $response["name"],
-                "image"         => $response["images"][0]["url"],
-            ];
-            return $result;
+            return StaticParser::parse($response);
         }
+    }
+
+    class AlbumTracksCaller extends APIBaseCaller {
+        private string $id;
+
     }
 ?>
