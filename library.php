@@ -83,12 +83,15 @@
             if ($type != "all") $params[1] = $type;
             $statement->execute($params);
             $results = $statement->fetchAll();
+            $n = count($results);
+            $cols = max(1, min($n, 5));
+            $rows = max(1, (int)ceil($n / $cols));
+            $viewClass = $view === "grid" ? "view-grid" : "view-list";
+            $viewStyle = $view === "grid" ? "--colonne: $cols; --righe: $rows;" : "";
         ?>
-        <div id="view" class=<?php
-            echo $view=="grid" ? "view-grid" : "view-list";
-        ?>>
+        <div id="view-items" class="<?=$viewClass ?>" style="<?= $viewStyle ?>">
             <?php
-                if (count($results) == 0) {
+                if ($n == 0) {
                     echo "<p>Nessun risultato trovato</p>";
                 }
                 else {
